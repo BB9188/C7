@@ -201,11 +201,14 @@ Remove-Item $tmp
 
 > ⚠️ Variable names differ across projects. Always verify against `doppler secrets`.
 
-| Purpose | Example names you might see |
-|---------|----------------------------|
-| Supabase project URL | `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_URL` |
-| Anon/publishable key | `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_ANON_KEY` |
-| Service role key | `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_SECRET_KEY` |
+| Purpose | Canonical env var name | Older names still seen |
+|---------|------------------------|------------------------|
+| Supabase project URL | `NEXT_PUBLIC_SUPABASE_URL` | `SUPABASE_URL` |
+| Anon/publishable key | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_ANON_KEY` |
+| Service role key | `SUPABASE_SERVICE_ROLE_KEY` | `SUPABASE_SECRET_KEY` |
+
+> ⚠️ Supabase renamed the anon key env var to `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in their
+> official scaffolding (Dec 2026). Older projects still use `ANON_KEY`. Both names work in the SDK.
 
 **For scripts / server-side (service role):**
 ```js
@@ -218,22 +221,53 @@ const supabase = createClient(
 )
 ```
 
-**For browser / client components (anon key):**
+**For browser / client components (publishable/anon key):**
 ```js
+import { createBrowserClient } from '@supabase/ssr'
+
+// Preferred in Next.js (singleton pattern built-in):
+const supabase = createBrowserClient(
+  process.env.NEXT_PUBLIC_SUPABASE_URL!,
+  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!
+)
+
+// Or plain createClient for non-Next.js browser contexts:
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
 )
 ```
 
-**For Next.js server components / route handlers:**
-```js
+**For Next.js server components, Server Actions, and Route Handlers:**
+```ts
+// lib/supabase/server.ts
 import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 
-const supabase = createServerClient(url, anonKey, {
-  cookies: { getAll: () => cookieStore.getAll(), setAll: ... }
-})
+export async function createClient() {
+  const cookieStore = await cookies()  // await required in Next.js 15+
+
+  return createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+    {
+      cookies: {
+        getAll() {
+          return cookieStore.getAll()
+        },
+        setAll(cookiesToSet) {
+          try {
+            cookiesToSet.forEach(({ name, value, options }) =>
+              cookieStore.set(name, value, options)
+            )
+          } catch {
+            // Server Components can't write cookies — the proxy/middleware handles it
+          }
+        },
+      },
+    }
+  )
+}
 ```
 
 > ⚠️ Always pass `{ auth: { autoRefreshToken: false, persistSession: false } }` in Node/Bun scripts.
@@ -242,8 +276,8 @@ const supabase = createServerClient(url, anonKey, {
 > ⚠️ Service role key (`sb_secret_...`) must never be used in the browser. Supabase will reject
 > it with "Forbidden use of secret API key in browser".
 
-> ⚠️ Supabase now uses new key format: `sb_publishable_...` (anon) and `sb_secret_...` (service).
-> These work identically in the SDK — just different naming convention.
+> ⚠️ Supabase key format: `sb_publishable_...` (anon) and `sb_secret_...` (service).
+> These work identically in the SDK — just a naming convention change from the old JWT format.
 
 ### Basic query patterns
 ```js
@@ -642,5 +676,5 @@ Remove-Item $tmp
 
 ---
 
-*Last updated: October 2026*
-*Verified on: Windows 11 / PowerShell 7 / Bun 1.4.x / Supabase JS 2.x / Vercel CLI 59.x*
+*Last updated: December 2026*
+*Verified on: Windows 11 / PowerShell 7 / Bun 1.4.x / Supabase JS 2.x / Vercel CLI 41.x / @supabase/ssr 0.6.x*
