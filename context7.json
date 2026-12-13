@@ -1,7 +1,7 @@
 {
   "$schema": "https://context7.com/schema/context7.json",
   "projectTitle": "My Dev Context — Personal Stack Reference",
-  "description": "Universal context library for all my projects. Covers shared stack patterns (Next.js App Router, Supabase Edge Functions, BSC smart contracts, Bun, Doppler, Vercel, whatsapp-web.js) and per-project architecture for royalcoin, hg-international, polking-infinity, mutualcomm, and hg-whatsapp-bot.",
+  "description": "Universal context library covering my full stack by topic: toolchain (Bun, Doppler, Next.js, Vercel, Railway), database (Supabase, Postgres, micro-units, RLS, edge functions), auth (SIWE, JWT, RLS), smart contracts (BSC, Foundry, Hardhat, UUPS), web3 frontend (Wagmi, WalletConnect, BEP-20), bots (whatsapp-web.js, Railway workers), and common patterns (nonces, FIFO, money safety, deployment verification).",
   "folders": ["docs"],
   "excludeFolders": ["legacy", "archive"]
 }

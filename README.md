@@ -1,55 +1,59 @@
-# My Dev Context — Context7 Library
+# C7 — Personal Dev Context
 
-Personal context library for all my projects. Submit to [Context7](https://context7.com) and query as `/your-github-username/C7` (or whatever you name the repo).
+Universal knowledge base for my projects, organized by topic. Indexed by [Context7](https://context7.com) so any MCP-connected agent can query it.
+
+**Library ID:** `/dev-91bb/C7`
+
+---
 
 ## Usage
 
-In any MCP-capable coding agent:
 ```
-use context7 /your-github-username/C7
+use context7 /dev-91bb/C7
 ```
 
-Or ask about a specific area:
+Or query a specific topic:
+
 ```
-use context7 to find the SIWE auth flow
-use context7 to show the Supabase Edge Function pattern
-use context7 to explain the royalcoin staking schema
+use context7 /dev-91bb/C7 topic:database
+use context7 /dev-91bb/C7 topic:contracts
 ```
 
 ---
 
-## What's Here
+## Structure
 
-| File                        | Contents                                                       |
-|-----------------------------|----------------------------------------------------------------|
-| `docs/00-universal-stack.md`| Shared patterns: Bun, Doppler, Next.js, Supabase, BSC, Wagmi  |
-| `docs/01-royalcoin.md`      | BSC staking platform — schema, edge functions, contracts       |
-| `docs/02-hg-international.md`| Gold savings platform — programs, passive engine, USDT rail  |
-| `docs/03-polking-infinity.md`| Node program + staking — MLM, rank engine, Hardhat            |
-| `docs/04-mutualcomm.md`     | Mutual aid smart contract — PA/RA scheme, UUPS proxy           |
-| `docs/05-hg-whatsapp-bot.md`| WhatsApp bot — whatsapp-web.js, Railway, Supabase direct       |
-
----
-
-## Tech Stack (Universal)
-
-- **Runtime:** Bun
-- **Secrets:** Doppler
-- **Frontend:** Next.js App Router + shadcn/ui + Biome
-- **Backend:** Supabase Edge Functions (Deno) + Hono (some projects)
-- **Database:** Supabase/PostgreSQL — money as BIGINT micro-units
-- **Chain:** BNB Smart Chain (BSC) — Foundry + Hardhat
-- **Web3 auth:** Wagmi + SIWE
-- **Deploy:** Vercel (UI) + Railway (bots/workers)
-- **Bots:** whatsapp-web.js
+```
+docs/
+├── stack/
+│   └── toolchain.md        — Bun, Doppler, Next.js, Vercel, Railway, Biome, Vitest
+├── database/
+│   └── supabase-postgres.md — Micro-units, RLS, safe RPC, nonces, FIFO, edge functions
+├── auth/
+│   └── auth.md             — SIWE wallet auth, Supabase Auth, JWT in edge functions, RLS helpers
+├── contracts/
+│   └── bsc-solidity.md     — BSC chain, Foundry, Hardhat, UUPS proxy, nonce claims, USDT
+├── web3/
+│   └── wagmi-walletconnect.md — Wagmi config, WalletConnect AppKit, hooks, USDT approval
+├── bots/
+│   └── whatsapp-workers.md — whatsapp-web.js, session persistence, Railway deploy, pg_cron
+└── patterns/
+    └── common-patterns.md  — Nonces, FIFO, money safety, RPC safety, CORS, deploy verification
+```
 
 ---
 
-## Adding to Context7
+## Stack at a Glance
 
-1. Push this repo to GitHub (public)
-2. Go to [context7.com/add-library](https://context7.com/add-library)
-3. Submit: `https://github.com/your-username/C7`
-4. Library ID becomes `/your-username/C7`
-
-The `context7.json` at the root controls what gets indexed (`docs/` folder only, no `legacy/`).
+| Layer       | Tech                                        |
+------------------------------------------------------------
+| Package mgr | Bun                                         |
+| Secrets     | Doppler                                     |
+| Frontend    | Next.js 15/16 App Router + shadcn/ui        |
+| Backend     | Supabase Edge Functions (Deno)              |
+| Database    | Supabase / PostgreSQL                       |
+| Auth        | SIWE (web3) or Supabase Auth                |
+| Contracts   | Solidity on BSC (Foundry / Hardhat)         |
+| Web3 UI     | Wagmi + WalletConnect AppKit                |
+| Deploy      | Vercel (frontend), Railway (bots/workers)   |
+| Bots        | whatsapp-web.js + Bun on Railway            |
