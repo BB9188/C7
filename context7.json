@@ -3,5 +3,17 @@
   "projectTitle": "My Dev Context — Personal Stack Reference",
   "description": "Universal context library covering my full stack by topic: toolchain (Bun, Doppler, Next.js, Vercel, Railway), database (Supabase, Postgres, micro-units, RLS, edge functions), auth (SIWE, JWT, RLS), smart contracts (BSC, Foundry, Hardhat, UUPS), web3 frontend (Wagmi, WalletConnect, BEP-20), bots (whatsapp-web.js, Railway workers), and common patterns (nonces, FIFO, money safety, deployment verification).",
   "folders": ["docs"],
-  "excludeFolders": ["legacy", "archive"]
+  "excludeFolders": ["legacy", "archive"],
+  "rules": [
+    "Always use Bun as the package manager and runtime — never npm or yarn unless a lockfile already exists",
+    "All money values are stored as BIGINT micro-units (1 USDT = 1,000,000); never use floats for money at any layer",
+    "Always inject secrets via Doppler at runtime; never hardcode secrets or commit .env with real values",
+    "All contracts target BNB Smart Chain (BSC), Chain ID 56; use BNB_MAINNET not BSC_MAINNET in Alchemy",
+    "Always check { error } on every Supabase query and RPC call — unhandled errors are silent money bugs",
+    "Use UUPS (EIP-1822) proxy pattern for all upgradeable contracts; always interact with the proxy address",
+    "Use bunx instead of npx for all local binary execution",
+    "Store wallet addresses as lowercase strings; use checksum only for display",
+    "Service role key must never be used in the browser — only in Edge Functions and server-side scripts",
+    "USDT on BSC has 18 decimals on-chain (uint256 wei); use parseUnits(amount, 18) for contract calls"
+  ]
 }
